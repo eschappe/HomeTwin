@@ -1,0 +1,20 @@
+name: Home Twin
+version: "9.0.0"
+slug: home_twin
+description: A 3D floor plan of your home with live lights, climate, presence, cameras and vacuums.
+url: https://github.com/YOUR-GITHUB-USERNAME/home-twin
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+stage: experimental
+# Opens inside Home Assistant, which handles sign-in. No port is published.
+ingress: true
+ingress_port: 8099
+# Lets large 3D scans be uploaded without being held in memory.
+ingress_stream: true
+panel_icon: mdi:home-floor-g
+panel_title: Home Twin
+# Reads rooms and devices, and runs the controls you allow. No token to create.
+homeassistant_api: true

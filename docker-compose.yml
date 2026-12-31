@@ -1,0 +1,22 @@
+# For Home Assistant Container or a separate Docker host. Run: docker compose up -d
+services:
+  home-twin:
+    build: ./home_twin
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add: # only to prepare the data volume before switching to an unprivileged user
+      - CHOWN
+      - SETUID
+      - SETGID
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${HOST_PORT:-8098}:8099"
+    volumes:
+      - home-twin-data:/data
+volumes:
+  home-twin-data: {}
