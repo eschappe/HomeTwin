@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%23FF6A35%22/%3E%3Cpath d=%22M5 11.5 12 6l7 5.5V18H5z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<title>Home Twin</title>
+<link rel="stylesheet" href="app.css?v=__VERSION__"><link rel="stylesheet" href="settings.css?v=__VERSION__">
+</head>
+<body>
+<div id="stage"><canvas id="scene" aria-label="Interactive 3D model of the home"></canvas><div class="vignette"></div><canvas id="camera-cones" aria-hidden="true"></canvas><div id="pins"></div><div id="camera-pins"></div><div id="vacuum-markers"><button id="vacuum-move-handle" type="button" title="Drag map center to move the overlay" aria-label="Drag map center" hidden>✥</button></div><svg id="flight-trails" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><div id="flight-markers"></div></div>
+
+<header class="top">
+ <div class="brand glass">
+  <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></div>
+  <div><h1 id="title">Home Twin</h1><div class="sub"><span class="live" id="live"><i></i><span id="live-t">Connecting…</span></span><span id="ago"></span></div></div>
+ </div>
+ <div class="vitals" id="vitals">
+  <button class="vital glass" id="v-out" data-go="climate"><div class="lab"><span id="v-out-ico"></span>Outside</div><div class="val num" id="v-out-v">—</div><div class="det" id="v-out-d">—</div></button>
+  <button class="vital glass power" id="v-pow" data-go="overview"><div class="lab"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z"/></svg>Power</div><div class="val num" id="v-pow-v">—</div><div class="det" id="v-pow-d">—</div><svg class="spark" id="spark" viewBox="0 0 84 30" preserveAspectRatio="none"></svg></button>
+  <button class="vital glass" id="v-in" data-go="thermo"><div class="lab"><svg class="i" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 9v7"/></svg>Inside</div><div class="val num" id="v-in-v">—</div><div class="det" id="v-in-d">—</div></button>
+  <button class="vital glass" id="v-lit" data-go="lights"><div class="lab"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg>Lights</div><div class="val num" id="v-lit-v">—</div><div class="det" id="v-lit-d">—</div></button>
+  <button class="vital glass" id="v-occ" data-go="presence"><div class="lab"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>Occupied</div><div class="val num" id="v-occ-v">—</div><div class="det" id="v-occ-d">—</div></button>
+  <button class="vital glass" id="v-vac" data-go="overview"><div class="lab"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M7.2 6.8 8.6 8.2"/></svg>Vacuums</div><div class="val num" id="v-vac-v">—</div><div class="det" id="v-vac-d">—</div></button>
+ </div>
+ <div class="tools glass">
+  <button class="ibtn" id="b-search" title="Search rooms and devices (⌘K)"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+  <button class="ibtn" id="b-home" title="Home overview (H)"><svg class="i" viewBox="0 0 24 24"><path d="M4 13h4v7H4zM10 8h4v12h-4zM16 4h4v16h-4z"/></svg></button>
+  <button class="ibtn" id="b-theme" title="Light / dark theme (T)"><svg class="i" viewBox="0 0 24 24" id="theme-ico"></svg></button>
+  <button class="ibtn" id="b-demo" title="Sample data (preview without Home Assistant)"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg></button>
+  <button class="ibtn" id="b-settings" title="Settings (S)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+  <button class="ibtn" id="b-full" title="Full screen (F)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ </div>
+</header>
+
+<aside class="left">
+ <div class="floors glass" id="floors">
+ </div>
+ <div class="rooms glass">
+  <div class="rooms-h"><span class="over">Rooms</span><span class="chip" id="room-n"></span></div>
+  <button class="search" id="b-search2"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="st">Find room or device</span><span class="kbd">⌘K</span></button>
+  <div class="roomlist" id="roomlist"></div>
+ </div>
+</aside>
+
+<aside class="right glass" id="insp">
+ <div class="insp-h">
+  <div class="over" id="i-over">Overview</div>
+  <h2 id="i-title">Home</h2>
+  <div class="desc" id="i-desc"></div>
+  <div class="acts">
+   <button class="ibtn" id="b-focus" title="Fly to room"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+   <button class="ibtn" id="b-close" title="Close (Esc)"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="stats" id="i-stats"></div>
+ </div>
+ <div class="insp-b" id="i-body"></div>
+</aside>
+
+<nav class="dock glass" id="dock">
+ <div class="seg" id="layers">
+  <button data-layer="zones"><i class="sw" style="background:linear-gradient(135deg,#5B8CFF,#A48BFF)"></i>Zones</button>
+  <button data-layer="lights"><i class="sw" style="background:#FFB547;box-shadow:0 0 8px #FFB547"></i>Lighting</button>
+  <button data-layer="lux"><i class="sw" style="background:linear-gradient(90deg,#355DAA,#3DD6A0,#FFB547)"></i>Ambient Lux</button>
+  <button data-layer="climate"><i class="sw" style="background:linear-gradient(90deg,#4E8BFF,#3DD6A0,#FF6B5A)"></i>Climate</button>
+  <button data-layer="presence"><i class="sw" style="background:#3DD6B0"></i>Presence</button>
+  <button id="vacuum-layer" data-layer="vacuum"><i class="sw" style="background:#34CBB4"></i>Vacuum</button>
+  <button data-layer="model"><i class="sw" style="background:#9AA6B2"></i>Model</button>
+  <button data-layer="cameras"><i class="sw" style="background:#51B7EA"></i>Cameras</button>
+ </div>
+ <div class="sep"></div>
+ <div class="seg" id="views">
+  <button data-view="3d"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>3D</button>
+  <button data-view="plan"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 12h8V4M12 16v4"/></svg>Plan</button>
+ </div>
+ <button class="ibtn" id="b-reset" title="Reset view (R)"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+ <button class="ibtn" id="b-camera-admin" title="Place cameras">📹</button>
+ <button class="ibtn" id="b-opts" title="View options" aria-label="View options"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+ <div class="sep"></div>
+ <button class="ibtn" id="b-center" title="Center the view (G)"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+ <button class="ibtn" id="b-tour" title="Matterport tours"><svg class="i" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+ <button class="ibtn" id="utility-toggle" type="button" title="Additional tools" aria-label="Additional tools" aria-expanded="false">☷ <span>Tools</span></button>
+</nav><div id="utility-tray" aria-label="Additional twin tools"></div><button id="airspace-button" class="glass" title="Live flight tracking">✈ Airspace</button><button id="section-button" class="glass" title="Unified Z-axis section slicer">▱ Section</button><button id="matterport-button" class="glass" title="3D scan overlay">◈ 3D scan</button>
+
+<div class="menu glass" id="menu-opts"></div>
+<div id="airspace-panel" class="glass" role="dialog" aria-label="Airspace flight tracking" hidden>
+ <div class="cam-admin-head"><h2>✈ Live Airspace</h2><button type="button" id="airspace-close" title="Close flight tracking">✕</button></div>
+ <div class="airspace-state" id="airspace-state">Checking aircraft feed…</div>
+ <label class="airspace-row">Show aircraft <input type="checkbox" id="airspace-enabled" checked></label>
+ <label class="airspace-row">Flight trails <input type="checkbox" id="airspace-trails" checked></label>
+ <label class="airspace-row">Highlight overhead <input type="checkbox" id="airspace-overhead" checked></label>
+ <div class="airspace-row"><span>Coverage</span><b id="airspace-radius"></b></div>
+ <div class="airspace-row"><span>Maximum altitude</span><b id="airspace-ceiling"></b></div>
+ <div class="airspace-row"><span>View</span><b>3D sky</b></div>
+ <div class="airspace-actions"><button id="airspace-skyview">Sky view</button><button id="airspace-reset">Reset view</button></div>
+ <div id="airspace-list" aria-live="polite"></div>
+ <p class="airspace-note">Aircraft are positioned by real GPS offsets but displayed with exaggerated scale for visibility. Trails are session history, not reconstructed flight plans. No tracking data is sent to Home Assistant.</p>
+ </div>
+ <div id="section-panel" class="glass" role="dialog" aria-label="Unified section slicer" hidden>
+ <div class="cam-admin-head"><h2>Unified Section Slicer</h2><button type="button" id="section-close" title="Close section slicer">✕</button></div>
+ <p>One horizontal section cuts the 3D scan and the house model at the same height. Cameras and device markers remain independent.</p>
+ <label class="mp-row"><span>Enable Z-axis cut</span><input type="checkbox" id="section-enabled"></label>
+ <label class="mp-row"><span>Apply section to</span><select id="section-target"><option value="both">Both models</option><option value="glb">3D scan only</option><option value="arch">House model only</option></select></label>
+ <div class="mp-row"><span>Section height</span><strong id="section-pct">34.0%</strong></div>
+ <input id="section-height" type="range" min="0" max="100" value="34" step="0.5" style="width:100%">
+ <div id="section-elev" class="section-elev">Z elevation</div>
+ <div class="section-actions"><button type="button" id="section-full">Full model</button><span id="section-floors"></span></div>
+ <p>Presets use the existing model floor elevations. Clipping hides geometry rather than permanently editing files or filling exposed surfaces.</p>
+ </div>
+ <div id="matterport-overlay" class="glass" role="dialog" aria-label="3D scan overlay" hidden>
+<div class="cam-admin-head"><h2>3D scan overlay</h2><button id="matterport-close" title="Close">✕</button></div>
+<p>Lines up a textured 3D scan (.glb) with the house model. Upload the file in Settings › 3D scan.</p>
+<div id="matterport-status" class="matterport-status">Overlay is off.</div>
+<div id="matterport-controls"></div><div class="cam-toolbar"><button type="button" class="twin-save-placements">Save for all devices</button><button type="button" class="twin-load-placements">Load saved</button></div><p class="placement-help">Saves the scan alignment and all camera positions for every device. Changes stay in this browser until you save.</p>
+</div>
+<div id="camera-viewer" class="glass" role="dialog" aria-label="Camera viewer" hidden></div>
+<div id="camera-admin" class="glass" role="dialog" aria-label="Camera administration" hidden>
+ <div class="cam-admin-head"><h2>Cameras</h2><button id="cam-admin-close" title="Close">✕</button></div>
+ <p>Place cameras, control visibility and viewing cones. These settings are separate from the video viewer.</p>
+ <div class="cam-admin-columns"><div id="cam-admin-list"></div><div id="cam-admin-editor"></div></div>
+ <div class="cam-toolbar"><button type="button" class="twin-save-placements">Save for all devices</button><button type="button" class="twin-load-placements">Load saved</button></div><div class="cam-toolbar"><button id="cam-admin-export">Export placement JSON</button><button id="cam-admin-import">Import placement JSON</button><input type="file" id="cam-admin-file" accept=".json,application/json" hidden></div>
+</div>
+<div id="vacuum-panel" class="glass" role="dialog" aria-label="Vacuum information" hidden>
+ <div class="cam-admin-head"><h2>Vacuum maps</h2><button type="button" id="vacuum-close" aria-label="Close vacuum information">✕</button></div>
+ <div id="vacuum-status" role="status" class="vac-status">Checking Home Assistant…</div>
+ <div class="vac-tabs" role="group" aria-label="Select vacuum"></div>
+ <div class="vac-summary"><b id="vacuum-name"></b><span id="vacuum-state">—</span><small id="vacuum-detail">—</small><small id="vacuum-location">—</small><small id="vacuum-history">—</small></div>
+ <div class="vac-actions"><button id="vacuum-floor" type="button">Focus floor</button><button id="vacuum-control" type="button">Vacuum controls</button><button id="vacuum-adjust" type="button">Map settings</button></div>
+ <fieldset class="vac-field"><legend>Overlay</legend>
+  <label><input type="checkbox" data-vac-opt="rooms"> Floor map / room boundaries</label>
+  <label><input type="checkbox" data-vac-opt="path"> Cleaning path and live trail</label>
+  <label><input type="checkbox" data-vac-opt="zones"> Keep-out zones</label>
+  <label><input type="checkbox" data-vac-opt="coverage"> Coverage heatmap (when available)</label>
+  <label><input type="checkbox" data-vac-opt="markers"> Vacuum and dock markers</label>
+ </fieldset>
+ <details id="vacuum-map-preview"><summary>Source maps</summary>
+  <div class="vac-actions" id="vacuum-preview-tabs"></div>
+  <div class="vac-map-preview"><img id="vacuum-image" alt="Vacuum source map" hidden><div id="vacuum-image-msg">Select a source map.</div></div>
+ </details>
+ <p class="vac-note">Moving markers use fresh reported coordinates only. A room-level marker is an estimate, not a live position. The position trail records received samples while this view is open.</p>
+</div>
+
+<div id="vacuum-alignment" class="glass" role="dialog" aria-label="Vacuum map alignment settings" hidden>
+ <div class="cam-admin-head">
+  <div><h2>Vacuum map alignment</h2><small id="vacuum-align-status" role="status">Adjust the map against the floor plan.</small></div>
+  <button type="button" id="vacuum-alignment-close" aria-label="Close map alignment">✕</button>
+ </div>
+ <div class="vac-tabs" role="group" aria-label="Select map to adjust">
+  
+ </div>
+ <div class="vac-align-toolbar">
+  <button type="button" id="vacuum-align-plan">Plan view</button>
+  <button type="button" id="vacuum-fit">Fit map</button>
+  <button type="button" id="vacuum-center">Pick center</button>
+ </div>
+ <div class="vac-align-controls" aria-label="Transform settings">
+  <div class="vac-transform-row">
+   <label for="vacuum-x-num">X position (ft)</label><input id="vacuum-x-num" data-vac-field="x" type="number" min="-1000" max="1000" step=".25">
+   <div class="vac-range"><button type="button" data-vac-nudge="x" data-delta="-.25" aria-label="Move X down 0.25 feet">−</button><input data-vac-field="x" data-vac-slider type="range" min="-75" max="75" step=".25" aria-label="X position"><button type="button" data-vac-nudge="x" data-delta=".25" aria-label="Move X up 0.25 feet">+</button></div>
+  </div>
+  <div class="vac-transform-row">
+   <label for="vacuum-y-num">Y position (ft)</label><input id="vacuum-y-num" data-vac-field="y" type="number" min="-1000" max="1000" step=".25">
+   <div class="vac-range"><button type="button" data-vac-nudge="y" data-delta="-.25" aria-label="Move Y down 0.25 feet">−</button><input data-vac-field="y" data-vac-slider type="range" min="-75" max="75" step=".25" aria-label="Y position"><button type="button" data-vac-nudge="y" data-delta=".25" aria-label="Move Y up 0.25 feet">+</button></div>
+  </div>
+  <div class="vac-transform-row">
+   <label for="vacuum-scale-num">Scale multiplier</label><input id="vacuum-scale-num" data-vac-field="scale" type="number" min=".05" max="20" step=".01">
+   <div class="vac-range"><button type="button" data-vac-nudge="scale" data-delta="-.01" aria-label="Decrease scale by one percent">−</button><input data-vac-field="scale" data-vac-slider type="range" min=".1" max="3" step=".01" aria-label="Map scale multiplier"><button type="button" data-vac-nudge="scale" data-delta=".01" aria-label="Increase scale by one percent">+</button></div>
+  </div>
+  <div class="vac-transform-row">
+   <label for="vacuum-rotation-num">Rotation (°)</label><input id="vacuum-rotation-num" data-vac-field="rotation" type="number" min="-3600" max="3600" step="1">
+   <div class="vac-range"><button type="button" data-vac-nudge="rotation" data-delta="-1" aria-label="Rotate map minus one degree">−</button><input data-vac-field="rotation" data-vac-slider type="range" min="-180" max="180" step="1" aria-label="Map rotation"><button type="button" data-vac-nudge="rotation" data-delta="1" aria-label="Rotate map plus one degree">+</button></div>
+   <div class="vac-align-toolbar vac-rotate"><button type="button" data-vac-nudge="rotation" data-delta="-90">−90°</button><button type="button" data-vac-nudge="rotation" data-delta="90">+90°</button></div>
+  </div>
+ </div>
+ <details id="vacuum-alignment-advanced">
+  <summary>Elevation, transparency and dock</summary>
+  <div class="vac-grid">
+   <label>Elevation from floor (ft)<input data-vac-field="z" type="number" min="-10" max="10" step=".05"></label>
+   <label>Opacity <input data-vac-field="opacity" type="range" min=".05" max="1" step=".05"></label>
+  </div>
+  <div class="vac-flags"><label><input type="checkbox" data-vac-field="flipX"> Mirror X</label><label><input type="checkbox" data-vac-field="flipY"> Mirror Y</label></div>
+  <div class="vac-actions"><button id="vacuum-dock" type="button">Pick dock</button><button id="vacuum-clear-dock" type="button">Clear dock</button></div>
+  <small id="vacuum-dock-info">Dock not placed</small>
+ </details>
+ <p id="vacuum-alignment-tip">Adjust the overlay in plan view. Drag the crosshair on the model to move the map.</p>
+ <div class="vac-save-footer">
+  <span id="vacuum-save-status" role="status">Adjustments stay in this browser until you save them.</span>
+  <div class="vac-actions"><button id="vacuum-save" type="button">Save alignment</button><button id="vacuum-load" type="button">Load saved</button></div>
+ </div>
+</div>
+
+<div class="legend glass" id="legend"></div>
+<div class="tip glass" id="tip"></div>
+<div class="toast glass" id="toast"></div>
+
+<div class="pal-bg" id="pal-bg"><div class="pal glass" role="dialog" aria-label="Search">
+ <input id="pal-in" placeholder="Jump to a room or device…" autocomplete="off" spellcheck="false">
+ <div class="pal-list" id="pal-list"></div>
+ <div class="pal-foot"><span><span class="kbd">↑↓</span> navigate</span><span><span class="kbd">↵</span> open</span><span><span class="kbd">esc</span> close</span></div>
+</div></div>
+
+<div class="matter" id="matter">
+ <div class="matter-bar glass"><div class="seg" id="scan-seg"></div><a class="ibtn" id="scan-open" target="_blank" rel="noopener noreferrer" title="Open this scan in a new tab"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div>
+ <div class="matter-frames" id="matter-frames"></div>
+ <div class="matter-intro" id="matter-intro">
+  <svg class="i" viewBox="0 0 24 24" style="width:40px;height:40px;color:var(--accent)"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="3.5"/></svg>
+  <h2>Matterport tours</h2><p>Walk through your photographic tours. They load from Matterport's servers. Your model and device data stay in this app.</p>
+  <button class="btn pri" id="b-loadtour">Load tour</button>
+ </div>
+</div>
+<button class="btn matter-close" id="b-tourclose"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Back to model</button>
+<div class="pal-bg" id="ctl-bg"><div class="ctl glass" id="ctl" role="dialog" aria-label="Device controls"></div></div>
+<div class="pal-bg" id="pin-bg"><form class="ctl glass pinbox" id="pin-form"><div class="ctl-h"><span class="di lit"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div class="t"><b>Dashboard PIN</b><small id="pin-msg"></small></div></div><div class="ctl-b"><input id="pin-in" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><button class="btn pri" type="submit">Unlock controls</button></div></form></div>
+<div id="err" class="glass"></div>
+
+
+
+<!-- Touch layout: enabled in Settings › General or with ?display=touch -->
+<div id="homeview-note" hidden><span id="homeview-title">⌂ Home Twin</span><small id="homeview-connection">Connecting…</small></div>
+<nav id="homeview-bar" aria-label="Touch controls" hidden>
+ <button type="button" data-hv="home" title="Whole house"><span class="hv-icon">⌂</span>Home</button>
+ <button type="button" data-hv="lights" title="Lighting"><span class="hv-icon">☀</span>Lights</button>
+ <button type="button" data-hv="presence" title="Presence"><span class="hv-icon">◉</span>Presence</button>
+ <button type="button" data-hv="cameras" title="Camera options"><span class="hv-icon">▣</span>Cameras</button>
+ <button type="button" data-hv="vacuum" title="Vacuum map"><span class="hv-icon">◌</span>Vacuums</button>
+ <button type="button" data-hv="settings" title="Display settings"><span class="hv-icon">⚙</span>Settings</button>
+</nav>
+<div id="homeview-options" hidden aria-label="Display options">
+ <button type="button" data-hvo="whole">Whole house</button>
+ <span id="homeview-floors"></span>
+ <button type="button" data-hvo="fit">Recenter</button>
+ <button type="button" data-hvo="fullscreen">Full screen</button>
+ <button type="button" data-hvo="settings">All settings</button>
+ <button type="button" data-hvo="close">Close</button>
+</div>
+<div id="settings" class="set" role="dialog" aria-modal="true" aria-label="Settings" hidden></div>
+<div id="plan-editor" class="ped" role="dialog" aria-modal="true" aria-label="Floor plan editor" hidden></div>
+<script id="model-data" type="application/json">__MODEL__</script>
+<script id="config-data" type="application/json">__CONFIG__</script>
+<script src="app.js?v=__VERSION__"></script>
+<script src="editor.js?v=__VERSION__"></script>
+<script src="settings.js?v=__VERSION__"></script>
+</body></html>
